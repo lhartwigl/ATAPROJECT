@@ -1,0 +1,94 @@
+<!-- Página dedicada ao cadastro de informações do competiro no banco de dados -->
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Register</title>
+    <link rel="stylesheet" type="text/css" href="../assets/css/registro.css">
+</head>
+
+<body>
+
+    <a class="home-b" href="../index.html"> Home </a>
+
+    <div class="form">
+        <form action="../controller/cadastro_competidor.php" method="POST">
+
+            <input type="text" name="name" placeholder="Nome completo" required>
+            <input type="number" name="age" placeholder="Idade" required><br />
+            <input type="text" name="school" placeholder="Escola" required><br />
+            <input type="text" name="instructor" placeholder="Instrutor" required> <br />
+            <input type="text" name="city" placeholder="Cidade" required>
+            <input type="text" name="state" placeholder="Estado" required><br />
+            <input type="text" name="contry" placeholder="País" required><br />
+
+
+
+
+            <label id="genre"> Genêro </label>
+            <label>
+                <label class="container"> Masculino
+                    <input type="radio" checked="checked" name="genre" required>
+                    <span class="checkmark"></span>
+                </label>
+                <label class="container"> Feminino
+                    <input type="radio" name="genre" required>
+                    <span class="checkmark"></span>
+                </label>
+
+                <table>
+                    <tr>
+                        <th>
+                            <div class="box">
+                                <select class="div-select1" name="graduation" required>
+                                    <option value="1">Graduação</option>
+                                    <option value="2">Branca</option>
+                                    <option value="3">Laranja</option>
+                                    <option value="4">Amarela</option>
+                                    <option value="5">Camuflada</option>
+                                    <option value="6">Verde</option>
+                                    <option value="7">Roxa</option>
+                                    <option value="8">Azul</option>
+                                    <option value="9">Marron</option>
+                                    <option value="10">Vermelha</option>
+                                    <option value="11">Vermelha e Preta</option>
+                                    <option value="12">1º Dan</option>
+                                    <option value="13">2º Dan</option>
+                                    <option value="14">3º Dan</option>
+                                    <option value="15">4º Dan</option>
+                                    <option value="16">5º Dan</option>
+                                    <option value="17">6º Dan</option>
+                                    <option value="18">7º Dan</option>
+                                    <option value="19">8º Dan</option>
+                                    <option value="20">9º Dan</option>
+                                </select> <br>
+                            </div>
+                        </th>
+                        <br>
+                        <th>
+                            <div class="box">
+                                <select class="div-select2" name="galao" required>
+                                    <option value="1"> Galão</option>
+                                    <option value="2">Nivel 0</option>
+                                    <option value="3">Nivel 1</option>
+                                    <option value="4">Nivel 2</option>
+                                    <option value="5">Nivel 3</option>
+                                </select><br />
+                            </div>
+                        </th>
+                    </tr>
+                </table>
+
+
+                <button class="button2 button" type="reset">Redefinir</button>
+                <button class="button2 button" type="submit">Registrar</button>
+
+
+        </form>
+    </div>
+
+</body>
+
+</html>

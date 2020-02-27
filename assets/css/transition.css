@@ -1,0 +1,24 @@
+body {background-color: #e1e1e1}
+.button { background-color: #DC143C; width: auto;  border: none; position: relative; color: white; padding: 9px 11px; text-align: center; text-decoration: none;  display: inline-block; font-size: 12px; border-radius: 2px; -webkit-transition-duration: 0.4s; /* Safari */ transition-duration: 0.4s; margin-top: 67px; display:inline-block;  padding:0.2em 1.45em; margin:0.1em;}
+.button2:hover { background-color: red; color: white;}
+
+.div-select1 { /
+  width: auto;
+  height: 30px;
+}
+
+.box select {
+  color: white;
+  width: auto;
+  height: 20px;
+  border: none;
+  font-size: 15px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+  font-size: 11px;text-transform: uppercase;color: #2C7399;
+  font-weight: bold;
+  font-family: 'Roboto Condensed', sans-serif;
+}
+
+.box select option {
+  padding: 30px;
+}

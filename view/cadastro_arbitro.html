@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Register</title>
+    <link rel="stylesheet" type="text/css" href="../assets/css/registro.css">
+</head>
+
+<body>
+    <a class="home-b" href="../index.html"> Home </a>
+
+    <div class="form">
+        <form action="../controller/cadastro_arbitro.php" method="POST">
+
+            <input type="text" name="name" placeholder="Nome completo" required>
+            <input type="number" name="age" placeholder="Idade" required> <br />
+            <input type="text" name="school" placeholder="Escola" required><br />
+            <input type="text" name="state" placeholder="Estado" required><br />
+            <input type="text" name="contry" placeholder="País" required><br />
+
+            <table>
+                <tr>
+                    <th>
+                        <div class="box">
+                            <label>Graduação:</label>
+                            <select name="graduation" class="div-select3" required>
+                                <option value="1">Branca</option>
+                                <option value="2">Laranja</option>
+                                <option value="3">Amarela</option>
+                                <option value="4">Camuflada</option>
+                                <option value="5">Verde</option>
+                                <option value="6">Roxa</option>
+                                <option value="7">Azul</option>
+                                <option value="8">Marron</option>
+                                <option value="9">Vermelha</option>
+                                <option value="10">Vermelha e Preta</option>
+                                <option value="11">1º Dan</option>
+                                <option value="12">2º Dan</option>
+                                <option value="13">3º Dan</option>
+                                <option value="14">4º Dan</option>
+                                <option value="15">5º Dan</option>
+                                <option value="16">6º Dan</option>
+                                <option value="17">7º Dan</option>
+                                <option value="18">8º Dan</option>
+                                <option value="19">9º Dan</option>
+                            </select><br />
+                        </div>
+                    </th>
+
+                    <th>
+                        <div class="box">
+                            <label>Galão:</label>
+                            <select name="galao" class="div-select4" required>
+                                <option value="0">Nivel 0</option>
+                                <option value="1">Nivel 1</option>
+                                <option value="2">Nivel 2</option>
+                                <option value="3">Nivel 3</option>
+                            </select>
+                        </div>
+                    </th>
+
+                    <th>
+                        <div class="box">
+                            <label>Rodada:</label>
+                            <select name="rodada" class="div-select5" required>
+                                <option value="1">Rodada 1</option>
+                                <option value="2">Rodada 2</option>
+                                <option value="3">Rodada 3</option>
+                                <option value="4">Rodada 4</option>
+                            </select><br />
+                        </div>
+                    </th>
+                    </th>
+                </tr>
+            </table>
+
+            <button class="button2 button" type="reset">Redefinir</button>
+            <button class="button2 button" type="submit">Registrar</button>
+
+        </form>
+
+    </div>
+</body>
+
+</html>

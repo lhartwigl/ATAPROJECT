@@ -1,0 +1,227 @@
+body {
+  font-family: "Istok Web", sans-serif;
+  background-color: #e1e1e1;
+}
+.button {
+  background-color: #dc143c;
+  width: auto;
+  height: 30px;
+  border: none;
+  position: relative;
+  color: white;
+  padding: 9px 11px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 12px;
+  border-radius: 2px;
+  -webkit-transition-duration: 0.4s; /* Safari */
+  transition-duration: 0.4s;
+  margin-top: 67px;
+  display: inline-block;
+  padding: 0.2em 1.45em;
+  margin: 0.1em;
+}
+.button2:hover {
+  background-color: red;
+  color: white;
+}
+.b2 {
+  width: 40px;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  outline: none;
+  font-size: 20px;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input {
+  width: 40px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+label,
+span {
+  font-size: 17px;
+  text-transform: uppercase;
+  color: black;
+  font-weight: bold;
+  font-family: "Roboto Condensed", sans-serif;
+}
+
+.sparring_functions {
+  width: 30%;
+  height: 50%;
+  background-color: white;
+  position: relative;
+  left: 90px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+}
+.sparring_functions2 {
+  width: 30%;
+  height: 50%;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+  background-color: white;
+  position: relative;
+  left: 700px;
+  bottom: 152px;
+}
+
+.bfunctions {
+  position: relative;
+  left: 490px;
+}
+
+.title {
+  position: relative;
+  left: 520px;
+}
+.finalizar {
+  position: relative;
+  left: 43px;
+}
+.mostra {
+  background-color: white;
+  position: relative;
+  left: 100px;
+  top: 10px;
+}
+.mostra2 {
+  background-color: white;
+  position: relative;
+  left: 700px;
+  bottom: 106px;
+}
+.cronus {
+  background-color: white;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+  border-color: black;
+  margin: auto;
+  width: 5%;
+  padding: 30px 30px;
+  padding-left: 60px;
+  padding-right: 60px;
+  font-size: 70px;
+  text-align: center;
+}
+.formulab {
+  background-color: white;
+  position: relative;
+  left: 20px;
+  top: 50px;
+  width: 30%;
+  height: 40%;
+  padding: 10px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+  border-radius: 5px;
+}
+.formulab2 {
+  position: relative;
+  left: 40px;
+}
+
+.box select {
+  color: white;
+  width: auto;
+  height: 20px;
+  border: none;
+  font-size: 15px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #2c7399;
+  font-weight: bold;
+  font-family: "Roboto Condensed", sans-serif;
+}
+
+.box select option {
+  padding: 30px;
+}
+
+.show {
+  position: relative;
+  top: 50px;
+  text-align: center;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+}
+
+.show,
+th {
+  font-size: 20px;
+  padding: 10px;
+}
+
+.ver {
+  background-color: red;
+}
+
+.judd {
+  background-color: white;
+  position: relative;
+  text-align: center;
+  border: 1px solid;
+  color: black;
+  margin: auto;
+  width: 75%;
+}
+
+.judd,
+th,
+td {
+  border: solid;
+  color: black;
+}
+
+.judd,
+th {
+  font-size: 30px;
+}
+
+.judd,
+td {
+  font-size: 20px;
+}
+
+.titletela {
+  margin: auto;
+  position: relative;
+  left: 570px;
+  font-size: 30px;
+}
+.winners {
+  position: relative;
+  left: 190px;
+  top: 30px;
+}
+
+.ver_pontos {
+  padding: 10px 10px;
+  background-color: red;
+  position: relative;
+  left: 1100px;
+  width: 70px;
+  height: 70px;
+  font-size: 40px;
+  text-align: center;
+  top: 79px;
+}
+
+.b_pontos {
+  padding: 10px 10px;
+  background-color: white;
+  position: relative;
+  font-size: 40px;
+  text-align: center;
+  width: 70px;
+  height: 70px;
+  left: 60px;
+  bottom: 37px;
+}

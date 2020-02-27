@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+     <link rel="stylesheet" type="text/css" href="../assets/css/transition.css">
+</head>
+<body>
+    
+    <form action="">
+    
+        <select name="ring" onchange="showRing(this.value)">
+            <?php
+            require_once "../model/ring_comp.class.php";
+            $crud1 = new Ring_Comp();
+            $rings = $crud1->getRings();
+            if (empty($rings)) {
+                echo '<option value="0">' . '<label>Nao tem Ringues<labe/>' . '</option>';
+            } else {
+                echo '<option value="">Selecione um ringue:</option>';
+                foreach ($rings as $arrays) {
+                    echo '<option value="' . $arrays["id"] . '">';
+                    echo 'Age: ' . $arrays["age"];
+                    echo ' -/- ';
+                    echo 'Ring number: ' . $arrays["ring_number"];
+                    echo ' -/- ';
+                    echo 'Graduation: ' . $arrays["graduation"];
+                    echo '</option>';
+                }
+            }
+            ?>
+        </select>
+    </div>
+    </form>
+    <br>
+    <div id="txtHint">Ring info will be listed here...</div>
+
+    <script>
+        function showRing(str) {
+            var xhttp;
+            if (str == "") {
+                document.getElementById("txtHint").innerHTML = "Ring info will be listed here...";
+                return;
+            }
+            xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    document.getElementById("txtHint").innerHTML = this.responseText;
+                }
+            };
+            xhttp.open("GET", "chaves.php?q=" + str, true);
+            xhttp.send();
+        }
+    </script>
+
+</body>
+
+</html>
