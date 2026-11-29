@@ -1,297 +1,83 @@
-<html>
+<?php
 
-<head>
-    <link rel="stylesheet" type="text/css" href="../assets/css/transition.css">
-</head>
+require_once __DIR__ . "/../../model/ring_comp.class.php";
+require_once __DIR__ . "/../../model/arbitro.class.php";
+require_once __DIR__ . "/../../model/helpers.php";
 
-<body>
-    <?php
+$id_ring = isset($_POST["ring_id"]) ? (int)$_POST["ring_id"] : (isset($_GET["ring_id"]) ? (int)$_GET["ring_id"] : 0);
+if ($id_ring <= 0) {
+    echo '<p>Ringue inválido.</p>';
+    exit;
+}
 
-    require_once "../../model/ring_comp.class.php";
-    require_once "../../model/arbitro.class.php";
-    require_once "../../model/competidor.class.php";
+$ringModel = new Ring_Comp();
+if (!$ringModel->setRing($id_ring)) {
+    echo '<p>Ringue não encontrado.</p>';
+    exit;
+}
 
-    $id_ring = $_POST["ring_id"];
+$array_ring = $ringModel->getRing();
+$competidores = $ringModel->getRingueCompetidoresDetalhes();
+$arbModel = new Arbitro();
 
-    $crud1 = new Ring_Comp();
-    $crud2 = new Arbitro();
-    $crud3 = new Competidor();
+$judgeFields = ['judge_a' => 'Juiz A', 'judge_b' => 'Juiz B', 'judge_c' => 'Juiz C'];
+?>
+<link rel="stylesheet" type="text/css" href="../../assets/css/transition.css">
 
-    $crud1->setRing($id_ring);
-    $array_ring = $crud1->getRing();
-    $array_comp = $crud1->getRingueComp();
-
-    echo '<link rel="stylesheet" type="text/css" href="../assets/css/transition.css">';
-    echo "<table>";
-    foreach ($array_ring as $key => $value) {
-        if ($key != "id") {
-            if ($key == "judge_a") {
-                echo "<tr>";
-                echo "<th>";
-                echo $key;
-                echo "</th>";
-                $crud2->setArbitro($value);
-                $array_arb = $crud2->getArbitro();
-                echo "</table>";
-                echo "<table>";
-                foreach ($array_arb as $key2 => $value2) {
-                    if ($key2 == "name") {
-                        echo "<th>";
-                        echo $key2;
-                        echo "</th>";
-                        echo "<td>";
-                        echo $value2;
-                        echo "</td>";
-                    }
-                    if ($key2 == "age") {
-                        echo "<th>";
-                        echo $key2;
-                        echo "</th>";
-                        echo "<td>";
-                        echo $value2;
-                        echo "</td>";
-                    }
-                    if ($key2 == "graduation") {
-                        echo "<th>";
-                        echo $key2;
-                        echo "</th>";
-                        echo "<td>";
-                        echo $value2;
-                        echo "</td>";
-                    }
-                    if ($key2 == "galao") {
-                        echo "<th>";
-                        echo $key2;
-                        echo "</th>";
-                        echo "<td>";
-                        echo $value2;
-                        echo "</td>";
-                    }
-                    if ($key2 == "rodada") {
-                        echo "<th>";
-                        echo $key2;
-                        echo "</th>";
-                        echo "<td>";
-                        echo $value2;
-                        echo "</td>";
-                    }
-                }
-                echo "</table>";
-                echo "<table>";
-            } else if ($key == "judge_b") {
-                echo "<tr>";
-                echo "<th>";
-                echo $key;
-                echo "</th>";
-                $crud2->setArbitro($value);
-                $array_arb = $crud2->getArbitro();
-                echo "</table>";
-                echo "<table>";
-                foreach ($array_arb as $key2 => $value2) {
-                    if ($key2 == "name") {
-                        echo "<th>";
-                        echo $key2;
-                        echo "</th>";
-                        echo "<td>";
-                        echo $value2;
-                        echo "</td>";
-                    }
-                    if ($key2 == "age") {
-                        echo "<th>";
-                        echo $key2;
-                        echo "</th>";
-                        echo "<td>";
-                        echo $value2;
-                        echo "</td>";
-                    }
-                    if ($key2 == "graduation") {
-                        echo "<th>";
-                        echo $key2;
-                        echo "</th>";
-                        echo "<td>";
-                        echo $value2;
-                        echo "</td>";
-                    }
-                    if ($key2 == "galao") {
-                        echo "<th>";
-                        echo $key2;
-                        echo "</th>";
-                        echo "<td>";
-                        echo $value2;
-                        echo "</td>";
-                    }
-                    if ($key2 == "rodada") {
-                        echo "<th>";
-                        echo $key2;
-                        echo "</th>";
-                        echo "<td>";
-                        echo $value2;
-                        echo "</td>";
-                    }
-                }
-                echo "</table>";
-                echo "<table>";
-            } else if ($key == "judge_c") {
-                echo "<tr>";
-                echo "<th>";
-                echo $key;
-                echo "</th>";
-                $crud2->setArbitro($value);
-                $array_arb = $crud2->getArbitro();
-                echo "</table>";
-                echo "<table>";
-                foreach ($array_arb as $key2 => $value2) {
-                    if ($key2 == "name") {
-                        echo "<th>";
-                        echo $key2;
-                        echo "</th>";
-                        echo "<td>";
-                        echo $value2;
-                        echo "</td>";
-                    }
-                    if ($key2 == "age") {
-                        echo "<th>";
-                        echo $key2;
-                        echo "</th>";
-                        echo "<td>";
-                        echo $value2;
-                        echo "</td>";
-                    }
-                    if ($key2 == "graduation") {
-                        echo "<th>";
-                        echo $key2;
-                        echo "</th>";
-                        echo "<td>";
-                        echo $value2;
-                        echo "</td>";
-                    }
-                    if ($key2 == "galao") {
-                        echo "<th>";
-                        echo $key2;
-                        echo "</th>";
-                        echo "<td>";
-                        echo $value2;
-                        echo "</td>";
-                    }
-                    if ($key2 == "rodada") {
-                        echo "<th>";
-                        echo $key2;
-                        echo "</th>";
-                        echo "<td>";
-                        echo $value2;
-                        echo "</td>";
-                    }
-                }
-                echo "</table>";
-                echo "<table>";
-            } else {
-                echo "<tr>";
-                echo "<th>";
-                echo $key;
-                echo "</th>";
-                echo "<td>";
-                echo $value;
-                echo "</td>";
-                echo "</tr>";
-            }
+<h3>Detalhes do Ringue #<?php echo h($array_ring['ring_number']); ?></h3>
+<table border="1" cellpadding="6" cellspacing="0">
+    <tr><th>Gênero</th><td><?php echo h($array_ring['genre']); ?></td></tr>
+    <tr><th>Idade</th><td><?php echo h($array_ring['age']); ?></td></tr>
+    <tr><th>Graduação</th><td><?php echo h($array_ring['graduation']); ?></td></tr>
+    <tr><th>Horário</th><td><?php echo h($array_ring['start_time']) . ' - ' . h($array_ring['finish_time']); ?></td></tr>
+    <?php foreach ($judgeFields as $col => $label): ?>
+        <?php
+        $judgeId = (int)($array_ring[$col] ?? 0);
+        $judgeInfo = 'Não definido';
+        if ($judgeId > 0 && $arbModel->setArbitro($judgeId)) {
+            $judgeInfo = $arbModel->getName()
+                . ' (Idade: ' . $arbModel->getAge()
+                . ', Graduação: ' . $arbModel->getGraduation()
+                . ', Galão: ' . $arbModel->getGalao()
+                . ', Rodada: ' . $arbModel->getRodada() . ')';
         }
-    }
-    echo "</table>";
+        ?>
+        <tr><th><?php echo h($label); ?></th><td><?php echo h($judgeInfo); ?></td></tr>
+    <?php endforeach; ?>
+</table>
 
-    echo "<br/>";
+<br>
 
-    if (empty($array_comp)) {
-        echo "Nao ha competidores";
-    } else {
-        echo "<table>";
-        foreach ($array_comp as $array) {
-            $crud3->setCompetidor($array["competidor"]);
-            echo "<tr>";
-            echo "<th>";
-            echo "nome";
-            echo "</th>";
-            echo "<td>";
-            echo $crud3->getName();
-            echo "</td>";
-            echo "</tr>";
-            echo "<tr>";
-            echo "<th>";
-            echo "genero";
-            echo "</th>";
-            echo "<td>";
-            echo $crud3->getGenre();
-            echo "</td>";
-            echo "</tr>";
-            echo "<tr>";
-            echo "<th>";
-            echo "age";
-            echo "</th>";
-            echo "<td>";
-            echo $crud3->getAge();
-            echo "</td>";
-            echo "</tr>";
-            echo "<tr>";
-            echo "<th>";
-            echo "graduacao";
-            echo "</th>";
-            echo "<td>";
-            echo $crud3->getGraduation();
-            echo "</td>";
-            echo "</tr>";
-            echo "<tr>";
-            echo "<th>";
-            echo "galao";
-            echo "</th>";
-            echo "<td>";
-            echo $crud3->getGalao();
-            echo "</td>";
-            echo "</tr>";
-            echo "<tr>";
-            echo "<th>";
-            echo "escola";
-            echo "</th>";
-            echo "<td>";
-            echo $crud3->getSchool();
-            echo "</td>";
-            echo "</tr>";
-            echo "<tr>";
-            echo "<th>";
-            echo "instrutor";
-            echo "</th>";
-            echo "<td>";
-            echo $crud3->getInstructor();
-            echo "</td>";
-            echo "</tr>";
-            echo "<tr>";
-            echo "<th>";
-            echo "cidade";
-            echo "</th>";
-            echo "<td>";
-            echo $crud3->getCity();
-            echo "</td>";
-            echo "</tr>";
-            echo "<tr>";
-            echo "<th>";
-            echo "estado";
-            echo "</th>";
-            echo "<td>";
-            echo $crud3->getState();
-            echo "</td>";
-            echo "</tr>";
-            echo "<tr>";
-            echo "<th>";
-            echo "pais";
-            echo "</th>";
-            echo "<td>";
-            echo $crud3->getContry();
-            echo "</td>";
-            echo "</tr>";
-        }
-        echo "</table>";
-    }
-
-
-    ?>
-</body>
-
-</html>
+<h3>Competidores no Ringue</h3>
+<?php if (empty($competidores)): ?>
+    <p>Não há competidores cadastrados neste ringue.</p>
+<?php else: ?>
+    <table border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Gênero</th>
+                <th>Idade</th>
+                <th>Graduação</th>
+                <th>Galão</th>
+                <th>Escola</th>
+                <th>Instrutor</th>
+                <th>Cidade / Estado / País</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($competidores as $c): ?>
+                <tr>
+                    <td><?php echo h($c['name']); ?></td>
+                    <td><?php echo h($c['genre']); ?></td>
+                    <td><?php echo h($c['age']); ?></td>
+                    <td><?php echo h($c['graduation']); ?></td>
+                    <td><?php echo h($c['galao']); ?></td>
+                    <td><?php echo h($c['school']); ?></td>
+                    <td><?php echo h($c['instructor']); ?></td>
+                    <td><?php echo h($c['city']) . ' / ' . h($c['state']) . ' / ' . h($c['contry']); ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+<?php endif; ?>

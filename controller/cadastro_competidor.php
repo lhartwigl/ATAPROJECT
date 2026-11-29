@@ -1,20 +1,26 @@
 <?php
 
-require_once "../model/competidor.class.php";
+require_once __DIR__ . "/../model/competidor.class.php";
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('Método não permitido.');
+}
 
 $model = new Competidor();
 
-$model->setName($_POST["name"]);
-$model->setGenre($_POST["genre"]);
-$model->setAge($_POST["age"]);
-$model->setGraduation($_POST["graduation"]);
-$model->setGalao($_POST["galao"]);
-$model->setSchool($_POST["school"]);
-$model->setInstructor($_POST["instructor"]);
-$model->setCity($_POST["city"]);
-$model->setState($_POST["state"]);
-$model->setContry($_POST["contry"]);
+$model->setName(trim((string)($_POST["name"] ?? '')));
+$model->setGenre(trim((string)($_POST["genre"] ?? '')));
+$model->setAge((int)($_POST["age"] ?? 0));
+$model->setGraduation((int)($_POST["graduation"] ?? 0));
+$model->setGalao((int)($_POST["galao"] ?? 0));
+$model->setSchool(trim((string)($_POST["school"] ?? '')));
+$model->setInstructor(trim((string)($_POST["instructor"] ?? '')));
+$model->setCity(trim((string)($_POST["city"] ?? '')));
+$model->setState(trim((string)($_POST["state"] ?? '')));
+$model->setContry(trim((string)($_POST["contry"] ?? '')));
 
 $model->insertCompetidor();
 
 header('Location: ../index.html');
+exit;

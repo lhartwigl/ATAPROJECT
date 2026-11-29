@@ -1,10 +1,9 @@
 <?php
 
-require_once "CRUD/competidor.crud.class.php";
+require_once __DIR__ . "/CRUD/competidor.crud.class.php";
 
 class Competidor
 {
-
     private $name;
     private $genre;
     private $age;
@@ -24,7 +23,6 @@ class Competidor
     public function setName($name)
     {
         $this->name = $name;
-
         return $this;
     }
 
@@ -36,7 +34,6 @@ class Competidor
     public function setGenre($genre)
     {
         $this->genre = $genre;
-
         return $this;
     }
 
@@ -48,7 +45,6 @@ class Competidor
     public function setAge($age)
     {
         $this->age = $age;
-
         return $this;
     }
 
@@ -60,7 +56,6 @@ class Competidor
     public function setGraduation($graduation)
     {
         $this->graduation = $graduation;
-
         return $this;
     }
 
@@ -72,7 +67,6 @@ class Competidor
     public function setGalao($galao)
     {
         $this->galao = $galao;
-
         return $this;
     }
 
@@ -84,7 +78,6 @@ class Competidor
     public function setInstructor($instructor)
     {
         $this->instructor = $instructor;
-
         return $this;
     }
 
@@ -96,7 +89,6 @@ class Competidor
     public function setSchool($school)
     {
         $this->school = $school;
-
         return $this;
     }
 
@@ -108,7 +100,6 @@ class Competidor
     public function setCity($city)
     {
         $this->city = $city;
-
         return $this;
     }
 
@@ -120,7 +111,6 @@ class Competidor
     public function setState($state)
     {
         $this->state = $state;
-
         return $this;
     }
 
@@ -132,7 +122,6 @@ class Competidor
     public function setContry($contry)
     {
         $this->contry = $contry;
-
         return $this;
     }
 
@@ -145,8 +134,21 @@ class Competidor
     public function setCompetidor($id)
     {
         $crud = new Comp_crud();
-        $competidor = $crud->read_one($id);
-        $competidor = $competidor[0];
+        $rows = $crud->read_one($id);
+        if (empty($rows)) {
+            $this->name = ((int)$id === -1) ? 'PASS (W.O.)' : '';
+            $this->genre = null;
+            $this->age = null;
+            $this->graduation = null;
+            $this->galao = null;
+            $this->school = null;
+            $this->instructor = null;
+            $this->city = null;
+            $this->state = null;
+            $this->contry = null;
+            return false;
+        }
+        $competidor = $rows[0];
         $this->setName($competidor["name"]);
         $this->setGenre($competidor["genre"]);
         $this->setAge($competidor["age"]);
@@ -157,13 +159,13 @@ class Competidor
         $this->setCity($competidor["city"]);
         $this->setState($competidor["state"]);
         $this->setContry($competidor["contry"]);
+        return true;
     }
 
     public function getCompetidores()
     {
         $crud = new Comp_crud();
-        $competidores = $crud->read_all();
-        return $competidores;
+        return $crud->read_all();
     }
 
     public function delCompetidor($id)

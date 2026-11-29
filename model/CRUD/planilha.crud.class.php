@@ -1,20 +1,20 @@
 <?php
 
-require_once "connection.php";
+require_once __DIR__ . "/connection.php";
 
 class Plan_crud
 {
-
-    function insert($id_ringue, $categoria)
+    public function insert($id_ringue, $categoria)
     {
         $sql = 'INSERT INTO planilha (id_ringue, categoria) VALUES (?, ?)';
         $stmt = Connection::getConnection()->prepare($sql);
         $stmt->bindValue(1, $id_ringue);
         $stmt->bindValue(2, $categoria);
         $stmt->execute();
+        return (int)Connection::getConnection()->lastInsertId();
     }
 
-    function delete($id)
+    public function delete($id)
     {
         $sql = 'DELETE FROM planilha WHERE id = ?';
         $stmt = Connection::getConnection()->prepare($sql);
@@ -22,45 +22,33 @@ class Plan_crud
         $stmt->execute();
     }
 
-    function read_all()
+    public function read_all()
     {
-        $sql = ' SELECT * FROM planilha';
+        $sql = 'SELECT * FROM planilha';
         $stmt = Connection::getConnection()->prepare($sql);
         $stmt->execute();
-        if ($stmt->rowCount() > 0) {
-            $resultado = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-            return $resultado;
-        }
-        return [];
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
-    function read_one($id)
+    public function read_one($id)
     {
-        $sql = ' SELECT * FROM planilha WHERE id = ?';
+        $sql = 'SELECT * FROM planilha WHERE id = ?';
         $stmt = Connection::getConnection()->prepare($sql);
         $stmt->bindValue(1, $id);
         $stmt->execute();
-        if ($stmt->rowCount() > 0) {
-            $resultado = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-            return $resultado;
-        }
-        return [];
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
-    function read_ring($id_ring)
+    public function read_ring($id_ring)
     {
-        $sql = ' SELECT * FROM planilha WHERE id_ringue = ?';
+        $sql = 'SELECT * FROM planilha WHERE id_ringue = ?';
         $stmt = Connection::getConnection()->prepare($sql);
         $stmt->bindValue(1, $id_ring);
         $stmt->execute();
-        if ($stmt->rowCount() > 0) {
-            $resultado = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-            return $resultado;
-        }
-        return [];
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
-    function update($id_ringue, $categoria, $id)
+    public function update($id_ringue, $categoria, $id)
     {
         $sql = 'UPDATE planilha SET id_ringue = ?, categoria = ? WHERE id = ?';
         $stmt = Connection::getConnection()->prepare($sql);

@@ -1,36 +1,37 @@
 <?php
 
-require_once "../../model/tempo.class.php";
-require_once "../../model/ring_comp.class.php";
+require_once __DIR__ . "/../../model/tempo.class.php";
+require_once __DIR__ . "/../../model/ring_comp.class.php";
 
-$crud = new Temp();
-$crud2 = new Ring_Comp();
+$ringId = isset($_POST['ring']) ? (int)$_POST['ring'] : 0;
+if ($ringId <= 0) {
+    echo '<p>Selecione um ringue válido.</p>';
+    exit;
+}
 
-$crud2->setRing($_POST['ring']);
-$crud->set_info($crud2->getRing_number());
+$ringModel = new Ring_Comp();
+if (!$ringModel->setRing($ringId)) {
+    echo '<p>Ringue não encontrado.</p>';
+    exit;
+}
 
-switch ($crud->getCategoria()) {
+$timer = new Temp();
+$timer->set_info($ringModel->getRing_number());
+
+switch ((int)$timer->getCategoria()) {
     case 1:
-        require "categorias/formula.php";
+        require __DIR__ . "/categorias/formula.php";
         break;
     case 2:
-        require "categorias/armas.php";
+        require __DIR__ . "/categorias/armas.php";
         break;
     case 3:
-        require "categorias/sparring.php";
+        require __DIR__ . "/categorias/sparring.php";
         break;
     case 4:
-        require "categorias/combat.php";
+        require __DIR__ . "/categorias/combat.php";
+        break;
+    default:
+        echo '<p>Nenhuma categoria ativa neste ringue.</p>';
         break;
 }
-
-$post_data = $_POST['ring'];
-$filename = 'ring_info.txt';
-$handle = fopen($filename, "w");
-if (empty($post_data)) {
-    fwrite($handle, $post_data);
-}
-if (!empty($post_data)) {
-    fwrite($handle, $post_data);
-}
-fclose($handle);

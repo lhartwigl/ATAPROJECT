@@ -1,75 +1,78 @@
-var inter;
-var x = 0;
+var inter = null;
+
+function getSelectedRing() {
+	var rings = [];
+	$.each($('#ring option:selected'), function () {
+		var val = $(this).val();
+		if (val !== '') {
+			rings.push(val);
+		}
+	});
+	return rings.join(', ');
+}
+
+function postPlacar(payload, onSuccess) {
+	var ring = payload.ring !== undefined ? payload.ring : getSelectedRing();
+	if (!ring || ring === '0') {
+		alert('Selecione um ringue primeiro.');
+		return;
+	}
+	payload.ring = ring;
+	$.post('test.php', payload, function (data) {
+		$('#txtHint').html(data);
+		if (typeof onSuccess === 'function') {
+			onSuccess(data);
+		}
+	}).fail(function (jqXHR) {
+		alert(jqXHR.status + ' ' + jqXHR.statusText + ' $.post failed!');
+	});
+}
 
 function Reset() {
 	$('#p_v').val(0);
 	$('#a_v').val(0);
 	$('#p_b').val(0);
 	$('#a_b').val(0);
-	var rings = [];
-	$.each($('#ring option:selected'), function () {
-		rings.push($(this).val());
-	});
-	var myText = rings.join(', ');
-	var url = 'test.php';
-	var action = 'create';
-	$.post(url, { ring: myText, action: action }, function (data) {
-		$('#txtHint').html(data);
-	}).fail(function (jqXHR) {
-		alert(jqXHR.status + ' ' + jqXHR.statusText + ' $.post failed!');
-	});
+	postPlacar({ action: 'create' });
 }
 
 function showLuta(ring) {
-	inter = setInterval(function () {
-		var myText = ring;
-		var url = 'test.php';
-		$.post(url, { ring: myText }, function (data) {
+	if (inter !== null) {
+		clearInterval(inter);
+		inter = null;
+	}
+	if (!ring || ring === '0') {
+		$('#txtHint').html('Selecione um ringue para visualizar o placar...');
+		return;
+	}
+
+	var fetchPlacar = function () {
+		$.post('test.php', { ring: ring }, function (data) {
 			$('#txtHint').html(data);
 		}).fail(function (jqXHR) {
 			alert(jqXHR.status + ' ' + jqXHR.statusText + ' $.post failed!');
 		});
-	}, 1000);
+	};
+
+	fetchPlacar();
+	inter = setInterval(fetchPlacar, 1000);
 }
 
 function Start() {
-	var rings = [];
-	$.each($('#ring option:selected'), function () {
-		rings.push($(this).val());
-	});
-	var myText = rings.join(', ');
-	var url = 'test.php';
-	var action = 'start';
-	$.post(url, { ring: myText, action: action }, function (data) {
-		$('#txtHint').html(data);
-	}).fail(function (jqXHR) {
-		alert(jqXHR.status + ' ' + jqXHR.statusText + ' $.post failed!');
-	});
+	postPlacar({ action: 'start' });
 }
 
 function Pause() {
-	var rings = [];
-	$.each($('#ring option:selected'), function () {
-		rings.push($(this).val());
-	});
-	var myText = rings.join(', ');
-	var url = 'test.php';
-	var action = 'pause';
-	$.post(url, { ring: myText, action: action }, function (data) {
-		$('#txtHint').html(data);
-	}).fail(function (jqXHR) {
-		alert(jqXHR.status + ' ' + jqXHR.statusText + ' $.post failed!');
-	});
+	postPlacar({ action: 'pause' });
 }
 
 function change_screen(cat) {
-	var rings = [];
-	$.each($('#ring option:selected'), function () {
-		rings.push($(this).val());
-	});
-	var myText = rings.join(', ');
-	var url = 'botao.php';
-	$.post(url, { ring: myText, cat: cat }, function (data) {
+	var ring = getSelectedRing();
+	if (!ring || ring === '0') {
+		alert('Selecione um ringue primeiro.');
+		return;
+	}
+	$.post('botao.php', { ring: ring, cat: cat }, function (data) {
 		$('#functions').html(data);
 	}).fail(function (jqXHR) {
 		alert(jqXHR.status + ' ' + jqXHR.statusText + ' $.post failed!');
@@ -77,174 +80,82 @@ function change_screen(cat) {
 }
 
 function Form() {
-	var j_a = $('#a').val();
-	var j_b = $('#b').val();
-	var j_c = $('#c').val();
-	var rings = [];
-	$.each($('#ring option:selected'), function () {
-		rings.push($(this).val());
-	});
-	var myText = rings.join(', ');
-	var url = 'test.php';
-	var action = 'save_form';
-	$.post(url, { ring: myText, action: action, j_a: j_a, j_b: j_b, j_c: j_c }, function (data) {
-		$('#txtHint').html(data);
+	postPlacar({
+		action: 'save_form',
+		j_a: $('#a').val() || 0,
+		j_b: $('#b').val() || 0,
+		j_c: $('#c').val() || 0
+	}, function () {
 		$('#a').val('0');
 		$('#b').val('0');
 		$('#c').val('0');
-	}).fail(function (jqXHR) {
-		alert(jqXHR.status + ' ' + jqXHR.statusText + ' $.post failed!');
 	});
 }
 
 function Arm() {
-	var j_a = $('#a').val();
-	var j_b = $('#b').val();
-	var j_c = $('#c').val();
-	var rings = [];
-	$.each($('#ring option:selected'), function () {
-		rings.push($(this).val());
-	});
-	var myText = rings.join(', ');
-	var url = 'test.php';
-	var action = 'save_arm';
-	$.post(url, { ring: myText, action: action, j_a: j_a, j_b: j_b, j_c: j_c }, function (data) {
-		$('#txtHint').html(data);
+	postPlacar({
+		action: 'save_arm',
+		j_a: $('#a').val() || 0,
+		j_b: $('#b').val() || 0,
+		j_c: $('#c').val() || 0
+	}, function () {
 		$('#a').val('0');
 		$('#b').val('0');
 		$('#c').val('0');
-	}).fail(function (jqXHR) {
-		alert(jqXHR.status + ' ' + jqXHR.statusText + ' $.post failed!');
+	});
+}
+
+function ajustarPonto(id_input, delta, action) {
+	var input = $(id_input);
+	var atual = parseInt(input.val(), 10);
+	if (isNaN(atual)) {
+		atual = 0;
+	}
+	var novoValor = Math.max(0, atual + delta);
+	input.val(novoValor);
+
+	postPlacar({
+		action: action,
+		p_v: $('#p_v').val() || 0,
+		a_v: $('#a_v').val() || 0,
+		p_b: $('#p_b').val() || 0,
+		a_b: $('#a_b').val() || 0
 	});
 }
 
 function Mais_spa(id_input) {
-	var input = $(id_input);
-	var aux = input.val();
-	aux++;
-	input.val(aux);
-	var p_v = $('#p_v').val();
-	var a_v = $('#a_v').val();
-	var p_b = $('#p_b').val();
-	var a_b = $('#a_b').val();
-	var rings = [];
-	$.each($('#ring option:selected'), function () {
-		rings.push($(this).val());
-	});
-	var myText = rings.join(', ');
-	var url = 'test.php';
-	var action = 'save_spa';
-	$.post(url, { ring: myText, action: action, p_v: p_v, a_v: a_v, p_b: p_b, a_b: a_b }, function (data) {
-		$('#txtHint').html(data);
-	}).fail(function (jqXHR) {
-		alert(jqXHR.status + ' ' + jqXHR.statusText + ' $.post failed!');
-	});
+	ajustarPonto(id_input, 1, 'save_spa');
 }
 
 function Menos_spa(id_input) {
-	var input = $(id_input);
-	var aux = input.val();
-	aux--;
-	input.val(aux);
-	var p_v = $('#p_v').val();
-	var a_v = $('#a_v').val();
-	var p_b = $('#p_b').val();
-	var a_b = $('#a_b').val();
-	var rings = [];
-	$.each($('#ring option:selected'), function () {
-		rings.push($(this).val());
-	});
-	var myText = rings.join(', ');
-	var url = 'test.php';
-	var action = 'save_spa';
-	$.post(url, { ring: myText, action: action, p_v: p_v, a_v: a_v, p_b: p_b, a_b: a_b }, function (data) {
-		$('#txtHint').html(data);
-	}).fail(function (jqXHR) {
-		alert(jqXHR.status + ' ' + jqXHR.statusText + ' $.post failed!');
-	});
+	ajustarPonto(id_input, -1, 'save_spa');
 }
 
 function Troca_spa() {
-	var rings = [];
-	$.each($('#ring option:selected'), function () {
-		rings.push($(this).val());
-	});
-	var myText = rings.join(', ');
-	var url = 'test.php';
-	var action = 'troca_spa';
-	$.post(url, { ring: myText, action: action }, function (data) {
-		$('#txtHint').html(data);
+	postPlacar({ action: 'troca_spa' }, function () {
 		$('#p_b').val(0);
 		$('#a_b').val(0);
 		$('#p_v').val(0);
 		$('#a_v').val(0);
-	}).fail(function (jqXHR) {
-		alert(jqXHR.status + ' ' + jqXHR.statusText + ' $.post failed!');
+		change_screen(3);
 	});
 }
 
 function Mais_com(id_input) {
-	var input = $(id_input);
-	var aux = input.val();
-	aux++;
-	input.val(aux);
-	var p_v = $('#p_v').val();
-	var a_v = $('#a_v').val();
-	var p_b = $('#p_b').val();
-	var a_b = $('#a_b').val();
-	var rings = [];
-	$.each($('#ring option:selected'), function () {
-		rings.push($(this).val());
-	});
-	var myText = rings.join(', ');
-	var url = 'test.php';
-	var action = 'save_com';
-	$.post(url, { ring: myText, action: action, p_v: p_v, a_v: a_v, p_b: p_b, a_b: a_b }, function (data) {
-		$('#txtHint').html(data);
-	}).fail(function (jqXHR) {
-		alert(jqXHR.status + ' ' + jqXHR.statusText + ' $.post failed!');
-	});
+	ajustarPonto(id_input, 1, 'save_com');
 }
 
 function Menos_com(id_input) {
-	var input = $(id_input);
-	var aux = input.val();
-	aux--;
-	input.val(aux);
-	var p_v = $('#p_v').val();
-	var a_v = $('#a_v').val();
-	var p_b = $('#p_b').val();
-	var a_b = $('#a_b').val();
-	var rings = [];
-	$.each($('#ring option:selected'), function () {
-		rings.push($(this).val());
-	});
-	var myText = rings.join(', ');
-	var url = 'test.php';
-	var action = 'save_com';
-	$.post(url, { ring: myText, action: action, p_v: p_v, a_v: a_v, p_b: p_b, a_b: a_b }, function (data) {
-		$('#txtHint').html(data);
-	}).fail(function (jqXHR) {
-		alert(jqXHR.status + ' ' + jqXHR.statusText + ' $.post failed!');
-	});
+	ajustarPonto(id_input, -1, 'save_com');
 }
 
 function Troca_com() {
-	var rings = [];
-	$.each($('#ring option:selected'), function () {
-		rings.push($(this).val());
-	});
-	var myText = rings.join(', ');
-	var url = 'test.php';
-	var action = 'troca_com';
-	$.post(url, { ring: myText, action: action }, function (data) {
-		$('#txtHint').html(data);
+	postPlacar({ action: 'troca_com' }, function () {
 		$('#p_b').val(0);
 		$('#a_b').val(0);
 		$('#p_v').val(0);
 		$('#a_v').val(0);
-	}).fail(function (jqXHR) {
-		alert(jqXHR.status + ' ' + jqXHR.statusText + ' $.post failed!');
+		change_screen(4);
 	});
 }
 

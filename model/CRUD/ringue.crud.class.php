@@ -1,10 +1,10 @@
 <?php
 
-require_once "connection.php";
+require_once __DIR__ . "/connection.php";
 
 class Ring_crud
 {
-    function insert($genre, $age, $graduation, $judge_a, $judge_b, $judge_c, $ring_number, $start_time, $finish_time)
+    public function insert($genre, $age, $graduation, $judge_a, $judge_b, $judge_c, $ring_number, $start_time, $finish_time)
     {
         $sql = 'INSERT INTO ringue (genre, age, graduation, judge_a, judge_b, judge_c, ring_number, start_time, finish_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
         $stmt = Connection::getConnection()->prepare($sql);
@@ -20,7 +20,7 @@ class Ring_crud
         $stmt->execute();
     }
 
-    function delete($id)
+    public function delete($id)
     {
         $sql = 'DELETE FROM ringue WHERE id = ?';
         $stmt = Connection::getConnection()->prepare($sql);
@@ -28,32 +28,24 @@ class Ring_crud
         $stmt->execute();
     }
 
-    function read_all()
+    public function read_all()
     {
-        $sql = ' SELECT * FROM ringue';
+        $sql = 'SELECT * FROM ringue';
         $stmt = Connection::getConnection()->prepare($sql);
         $stmt->execute();
-        if ($stmt->rowCount() > 0) {
-            $resultado = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-            return $resultado;
-        }
-        return [];
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
-    function read_one($id)
+    public function read_one($id)
     {
-        $sql = ' SELECT * FROM ringue WHERE id = ?';
+        $sql = 'SELECT * FROM ringue WHERE id = ?';
         $stmt = Connection::getConnection()->prepare($sql);
         $stmt->bindValue(1, $id);
         $stmt->execute();
-        if ($stmt->rowCount() > 0) {
-            $resultado = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-            return $resultado;
-        }
-        return [];
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
-    function update($genre, $age, $graduation, $judge_a, $judge_b, $judge_c, $ring_number, $start_time, $finish_time, $id)
+    public function update($genre, $age, $graduation, $judge_a, $judge_b, $judge_c, $ring_number, $start_time, $finish_time, $id)
     {
         $sql = 'UPDATE ringue SET genre = ?, age = ?, graduation = ?, judge_a = ?, judge_b = ?, judge_c = ?, ring_number = ?, start_time = ?, finish_time = ? WHERE id = ?';
         $stmt = Connection::getConnection()->prepare($sql);

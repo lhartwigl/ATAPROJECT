@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 
 <head>
+    <meta charset="utf-8">
+    <title>Inserir Competidores no Ringue - ATA CONTROL</title>
     <link rel="stylesheet" type="text/css" href="../assets/css/transition.css">
 </head>
 
@@ -11,20 +13,19 @@
         <div class="box">
             <select name="ring" class="div-select1" onchange="showRing(this.value)">
                 <?php
-                require_once "../model/ring_comp.class.php";
+                require_once __DIR__ . "/../model/ring_comp.class.php";
+                require_once __DIR__ . "/../model/helpers.php";
                 $crud1 = new Ring_Comp();
                 $rings = $crud1->getRings();
                 if (empty($rings)) {
-                    echo '<option value="0">' . '<label>Nao tem Ringues<labe/>' . '</option>';
+                    echo '<option value="0">Não há ringues cadastrados</option>';
                 } else {
                     echo '<option value="">Selecione um ringue:</option>';
                     foreach ($rings as $arrays) {
-                        echo '<option value="' . $arrays["id"] . '">';
-                        echo 'Idade: ' . $arrays["age"];
-                        echo ' -/- ';
-                        echo 'Numero do Ringue: ' . $arrays["ring_number"];
-                        echo ' -/- ';
-                        echo 'Graduação: ' . $arrays["graduation"];
+                        echo '<option value="' . h($arrays["id"]) . '">';
+                        echo 'Idade: ' . h($arrays["age"]) . ' -/- ';
+                        echo 'Número do Ringue: ' . h($arrays["ring_number"]) . ' -/- ';
+                        echo 'Graduação: ' . h($arrays["graduation"]);
                         echo '</option>';
                     }
                 }
@@ -37,18 +38,17 @@
 
     <script>
         function showRing(str) {
-            var xhttp;
-            if (str == "") {
-                document.getElementById("txtHint").innerHTML = "Ring info will be listed here...";
+            if (str === "" || str === "0") {
+                document.getElementById("txtHint").innerHTML = "Selecione um ringue...";
                 return;
             }
-            xhttp = new XMLHttpRequest();
+            var xhttp = new XMLHttpRequest();
             xhttp.onreadystatechange = function() {
-                if (this.readyState == 4 && this.status == 200) {
+                if (this.readyState === 4 && this.status === 200) {
                     document.getElementById("txtHint").innerHTML = this.responseText;
                 }
             };
-            xhttp.open("GET", "escolha_ring/cadastro_comp.php?q=" + str, true);
+            xhttp.open("GET", "escolha_ring/cadastro_comp.php?q=" + encodeURIComponent(str), true);
             xhttp.send();
         }
     </script>

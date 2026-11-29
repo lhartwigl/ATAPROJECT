@@ -1,26 +1,35 @@
 <?php
 
-require_once "../model/ring_comp.class.php";
-require_once "../model/planilha_formula.class.php";
-require_once "../model/planilha_armas.class.php";
+require_once __DIR__ . "/../model/ring_comp.class.php";
+require_once __DIR__ . "/../model/planilha_formula.class.php";
+require_once __DIR__ . "/../model/planilha_armas.class.php";
 
-$crud = new Ring_Comp();
-$crud->setRing($_POST["ring_id"]);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST["ring_id"])) {
+    http_response_code(400);
+    exit('Ringue inválido.');
+}
+
+$ringId = (int)$_POST["ring_id"];
+$ringModel = new Ring_Comp();
+if (!$ringModel->setRing($ringId)) {
+    http_response_code(404);
+    exit('Ringue não encontrado.');
+}
 
 for ($i = 0; $i < 16; $i++) {
-    if ($_POST["comp_" . $i] != "") {
-        $crud->insertCompRing($_POST["comp_" . $i]);
+    $compId = $_POST["comp_" . $i] ?? "";
+    if ($compId !== "") {
+        $ringModel->insertCompRing((int)$compId);
     }
 }
 
-$crud = new Formula();
+$formula = new Formula();
+$formula->setId_ringue($ringId);
+$formula->create_plan();
 
-$crud->setId_ringue($_POST['ring_id']);
-$crud->create_plan();
-
-$crud = new Armas();
-
-$crud->setId_ringue($_POST['ring_id']);
-$crud->create_plan();
+$armas = new Armas();
+$armas->setId_ringue($ringId);
+$armas->create_plan();
 
 header('Location: ../index.html');
+exit;

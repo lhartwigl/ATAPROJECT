@@ -1,235 +1,126 @@
 <?php
 
-require_once "../../model/tempo.class.php";
-require_once "../../model/ring_comp.class.php";
-require_once "../../model/planilha_sparring.class.php";
-require_once "../../model/planilha_combat.class.php";
-require_once "../../model/competidor.class.php";
+require_once __DIR__ . "/../../model/tempo.class.php";
+require_once __DIR__ . "/../../model/ring_comp.class.php";
+require_once __DIR__ . "/../../model/planilha_sparring.class.php";
+require_once __DIR__ . "/../../model/planilha_combat.class.php";
+require_once __DIR__ . "/../../model/competidor.class.php";
+require_once __DIR__ . "/../../model/helpers.php";
 
-$crud = new Temp();
-$crud2 = new Ring_Comp();
+$ringId = isset($_POST['ring']) ? (int)$_POST['ring'] : 0;
+$cat = isset($_POST['cat']) ? (int)$_POST['cat'] : 0;
 
-$crud2->setRing($_POST['ring']);
-$crud->set_info($crud2->getRing_number());
+if ($ringId <= 0) {
+    echo 'Ringue inválido.';
+    exit;
+}
 
-$crud->setCategoria($_POST['cat']);
-$crud->up_cat();
+$ringModel = new Ring_Comp();
+if (!$ringModel->setRing($ringId)) {
+    echo 'Ringue não encontrado.';
+    exit;
+}
 
-$crud->setNumero_ring($crud2->getRing_number());
+$timer = new Temp();
+$timer->set_info($ringModel->getRing_number());
+$timer->setCategoria($cat);
+$timer->up_cat();
 
-switch ($_POST['cat']) {
+function renderNotasPanel(string $titulo, string $submitFn): void
+{
+    echo '<section class="formulab">';
+    echo '<span>' . h($titulo) . '</span><br><br>';
+    echo '<table class="formulab2">';
+    $juizes = ['a' => 'Nota Juiz A', 'b' => 'Nota Juiz B', 'c' => 'Nota Juiz C'];
+    foreach ($juizes as $id => $label) {
+        echo '<tr><td>';
+        echo h($label) . ': <input type="number" id="' . $id . '" min="0" max="9" value="0"><br>';
+        foreach ([1, 2, 3, 4, 5, 6, 7, 8, 9, 0] as $nota) {
+            echo '<button type="button" onclick="Nota(' . $id . ', ' . $nota . ')" class="button button2 b2">' . $nota . '</button>';
+        }
+        echo '</td></tr>';
+    }
+    echo '<tr><td>';
+    echo '<button type="button" onclick="' . $submitFn . '()" class="button button2" id="form_b">Enviar</button>';
+    echo '</td></tr>';
+    echo '</table>';
+    echo '</section>';
+}
+
+function renderLutaPanel(Sparring $model, int $ringId, string $titulo, string $maisFn, string $menosFn, string $trocaFn): void
+{
+    $model->setId_ringue($ringId);
+    $model->getId_plan_bd($ringId);
+    $plan = $model->get_plan();
+
+    $chaveId = null;
+    $planilhaId = null;
+    $aux = PHP_INT_MAX;
+    foreach ($plan as $row) {
+        if ((int)$row['tipo_chave'] < $aux && empty($row['completo'])) {
+            $chaveId = (int)$row['id'];
+            $planilhaId = (int)$row['id_planilha'];
+            $aux = (int)$row['tipo_chave'];
+        }
+    }
+
+    if ($chaveId === null) {
+        echo '<span class="title">' . h($titulo) . '</span><br><p>Todas as lutas desta categoria foram finalizadas ou nenhuma chave foi cadastrada.</p>';
+        return;
+    }
+
+    $model->setPlan_id($chaveId, $planilhaId);
+
+    $compVer = new Competidor();
+    $compVer->setCompetidor($model->getId_comp_ver());
+
+    $compBra = new Competidor();
+    $compBra->setCompetidor($model->getId_comp_bra());
+
+    echo '<span class="title">' . h($titulo) . '</span><br><br>';
+    echo '<section class="bfunctions">';
+    echo '<button type="button" onclick="Reset()" id="reset" class="button button2">Reset</button>';
+    echo '<button type="button" onclick="Start()" id="start" class="button button2">Início</button>';
+    echo '<button type="button" onclick="Pause()" id="pause" class="button button2">Pause</button>';
+    echo '<br>';
+    echo '<button type="button" onclick="' . $trocaFn . '()" id="next" class="button button2 finalizar">Finalizar Luta</button>';
+    echo '</section><br><br>';
+
+    echo '<table class="sparring_functions"><tr><td>';
+    echo '<strong>' . h($compVer->getName()) . '</strong><br>';
+    echo '<label>Ponto vermelho: </label><input type="number" id="p_v" min="0" value="' . h($model->getComp_ver_ponto()) . '"><br>';
+    echo '<button type="button" onclick="' . $maisFn . '(p_v)" class="button button2">+</button>';
+    echo '<button type="button" onclick="' . $menosFn . '(p_v)" class="button button2 b2">-</button><br>';
+    echo '<label>Advertência vermelha: </label><input type="number" id="a_v" min="0" value="' . h($model->getComp_ver_adv()) . '"><br>';
+    echo '<button type="button" onclick="' . $maisFn . '(a_v)" class="button button2">+</button>';
+    echo '<button type="button" onclick="' . $menosFn . '(a_v)" class="button button2 b2">-</button>';
+    echo '</td></tr></table>';
+
+    echo '<table class="sparring_functions2"><tr><td>';
+    echo '<strong>' . h($compBra->getName()) . '</strong><br>';
+    echo '<label>Ponto branco: </label><input type="number" id="p_b" min="0" value="' . h($model->getComp_bra_ponto()) . '"><br>';
+    echo '<button type="button" onclick="' . $maisFn . '(p_b)" class="button button2">+</button>';
+    echo '<button type="button" onclick="' . $menosFn . '(p_b)" class="button button2 b2">-</button><br>';
+    echo '<label>Advertência branca: </label><input type="number" id="a_b" min="0" value="' . h($model->getComp_bra_adv()) . '"><br>';
+    echo '<button type="button" onclick="' . $maisFn . '(a_b)" class="button button2">+</button>';
+    echo '<button type="button" onclick="' . $menosFn . '(a_b)" class="button button2 b2">-</button>';
+    echo '</td></tr></table>';
+}
+
+switch ($cat) {
     case 1:
-        print_r('<section class="formulab">');
-        print_r('<span > Formula </span></br><br>');
-
-        print_r('<table class="formulab2">');
-        print_r('<tr>');
-        print_r('Nota Juiz A: <input type="number" id="a"><br/>');
-        print_r('<button onclick="Nota(a, 1)" class="button button2 b2">1</button><button onclick="Nota(a, 2)" class="button button2 b2">2</button>');
-        print_r('<button onclick="Nota(a, 3)" class="button button2 b2">3</button><button onclick="Nota(a, 4)" class="button button2 b2">4</button>');
-        print_r('<button onclick="Nota(a, 5)" class="button button2 b2">5</button><button onclick="Nota(a, 6)" class="button button2 b2">6</button>');
-        print_r('<button onclick="Nota(a, 7)" class="button button2 b2">7</button><button onclick="Nota(a, 8)" class="button button2 b2">8</button>');
-        print_r('<button onclick="Nota(a, 9)" class="button button2 b2">9</button><button onclick="Nota(a, 0)" class="button button2 b2">0</button>');
-        print_r('</tr>');
-        print_r('<br />');
-        print_r('<br />');
-        print_r('<tr>');
-        print_r('Nota Juiz B: <input type="number" id="b"><br/>');
-        print_r('<button onclick="Nota(b, 1)" class="button button2 b2">1</button><button onclick="Nota(b, 2)" class="button button2 b2">2</button>');
-        print_r('<button onclick="Nota(b, 3)" class="button button2 b2">3</button><button onclick="Nota(b, 4)" class="button button2 b2">4</button>');
-        print_r('<button onclick="Nota(b, 5)" class="button button2 b2">5</button><button onclick="Nota(b, 6)" class="button button2 b2">6</button>');
-        print_r('<button onclick="Nota(b, 7)" class="button button2 b2">7</button><button onclick="Nota(b, 8)" class="button button2 b2">8</button>');
-        print_r('<button onclick="Nota(b, 9)" class="button button2 b2">9</button><button onclick="Nota(b, 0)" class="button button2 b2">0</button>');
-        print_r('</tr>');
-        print_r('<br />');
-        print_r('<br />');
-        print_r('<tr>');
-        print_r('Nota Juiz C: <input type="number" id="c"><br/>');
-        print_r('<button onclick="Nota(c, 1)" class="button button2 b2">1</button><button onclick="Nota(c, 2)" class="button button2 b2">2</button>');
-        print_r('<button onclick="Nota(c, 3)" class="button button2 b2">3</button><button onclick="Nota(c, 4)" class="button button2 b2">4</button>');
-        print_r('<button onclick="Nota(c, 5)" class="button button2 b2">5</button><button onclick="Nota(c, 6)" class="button button2 b2">6</button>');
-        print_r('<button onclick="Nota(c, 7)" class="button button2 b2">7</button><button onclick="Nota(c, 8)" class="button button2 b2">8</button>');
-        print_r('<button onclick="Nota(c, 9)" class="button button2 b2">9</button><button onclick="Nota(c, 0)" class="button button2 b2">0</button>');
-        print_r('</tr>');
-        print_r('<br />');
-        print_r('<br />');
-        print_r('<tr>');
-        print_r('<button onclick="Form()" class="button button2" id="form_b">Enviar</button>');
-        print_r('</td>');
-        print_r('<br />');
-        print_r('<br />');
-        print_r('</tr>');
-        print_r('</table>');
-        print_r('</section>');
-
+        renderNotasPanel('Fórmula', 'Form');
         break;
     case 2:
-        print_r('<section class="formulab">');
-        print_r('<span > Armas </span></br><br>');
-        print_r('<table class="formulab2">');
-        print_r('<tr>');
-        print_r('Nota Juiz A: <input type="number" id="a"><br/>');
-        print_r('<button onclick="Nota(a, 1)" class="button button2 b2">1</button><button onclick="Nota(a, 2)" class="button button2 b2">2</button>');
-        print_r('<button onclick="Nota(a, 3)" class="button button2 b2">3</button><button onclick="Nota(a, 4)" class="button button2 b2">4</button>');
-        print_r('<button onclick="Nota(a, 5)" class="button button2 b2">5</button><button onclick="Nota(a, 6)" class="button button2 b2">6</button>');
-        print_r('<button onclick="Nota(a, 7)" class="button button2 b2">7</button><button onclick="Nota(a, 8)" class="button button2 b2">8</button>');
-        print_r('<button onclick="Nota(a, 9)" class="button button2 b2">9</button><button onclick="Nota(a, 0)" class="button button2 b2">0</button>');
-        print_r('</tr>');
-        print_r('<br />');
-        print_r('<br />');
-        print_r('<tr>');
-        print_r('Nota Juiz B: <input type="number" id="b"><br/>');
-        print_r('<button onclick="Nota(b, 1)" class="button button2 b2">1</button><button onclick="Nota(b, 2)" class="button button2 b2">2</button>');
-        print_r('<button onclick="Nota(b, 3)" class="button button2 b2">3</button><button onclick="Nota(b, 4)" class="button button2 b2">4</button>');
-        print_r('<button onclick="Nota(b, 5)" class="button button2 b2">5</button><button onclick="Nota(b, 6)" class="button button2 b2">6</button>');
-        print_r('<button onclick="Nota(b, 7)" class="button button2 b2">7</button><button onclick="Nota(b, 8)" class="button button2 b2">8</button>');
-        print_r('<button onclick="Nota(b, 9)" class="button button2 b2">9</button><button onclick="Nota(b, 0)" class="button button2 b2">0</button>');
-        print_r('</tr>');
-        print_r('<br />');
-        print_r('<br />');
-        print_r('<tr>');
-        print_r('Nota Juiz C: <input type="number" id="c"><br/>');
-        print_r('<button onclick="Nota(c, 1)" class="button button2 b2">1</button><button onclick="Nota(c, 2)" class="button button2 b2">2</button>');
-        print_r('<button onclick="Nota(c, 3)" class="button button2 b2">3</button><button onclick="Nota(c, 4)" class="button button2 b2">4</button>');
-        print_r('<button onclick="Nota(c, 5)" class="button button2 b2">5</button><button onclick="Nota(c, 6)" class="button button2 b2">6</button>');
-        print_r('<button onclick="Nota(c, 7)" class="button button2 b2">7</button><button onclick="Nota(c, 8)" class="button button2 b2">8</button>');
-        print_r('<button onclick="Nota(c, 9)" class="button button2 b2">9</button><button onclick="Nota(c, 0)" class="button button2 b2">0</button>');
-        print_r('</tr>');
-        print_r('<br />');
-        print_r('<br />');
-        print_r('<tr>');
-        print_r('<button onclick="Arm()" class="button button2" id="form_b">Enviar</button>');
-        print_r('</td>');
-        print_r('<br />');
-        print_r('<br />');
-        print_r('</tr>');
-        print_r('</table>');
-        print_r('</section>');
+        renderNotasPanel('Armas', 'Arm');
         break;
     case 3:
-        $crud = new Sparring();
-        $ring = $_POST['ring'];
-        $crud->setId_ringue($ring);
-        $crud->getId_plan_bd($ring);
-        $plan = $crud->get_plan();
-        $aux = 20;
-        foreach ($plan as $array) {
-            if (($array['tipo_chave'] < $aux) && (empty($array['completo']))) {
-                $chave_id = $array['id'];
-                $planilha_id = $array['id_planilha'];
-                $aux = $array['tipo_chave'];
-            }
-        }
-
-        $crud->setPlan_id($chave_id, $planilha_id);
-        $plan = $crud->get_plan();
-        $plan = $plan[0];
-        $crud = new Competidor();
-        $crud->setCompetidor($plan['id_competidor_vermelho']);
-
-        print_r('<span class="title"> Sparring </span></br><br>');
-        print_r('<section class="bfunctions">');
-        print_r('<button onclick="Reset()" id="reset" class="button button2">Reset</button>');
-        print_r('<button onclick="Start()" id="start" class="button button2">Inicio</button>');
-        print_r('<button onclick="Pause()" id="pause" class="button button2">Pause</button>');
-        print_r('<br />');
-        print_r('<button onclick="Troca_spa()" id="next"  class="button button2 finalizar">Finalizar Luta</button>');
-
-        print_r('</section>');
-
-        print_r('<br />');
-        print_r('<br />');
-        print_r('<table class="sparring_functions">');
-        print_r('<tr>');
-        print_r('<td>');
-        print_r($crud->getName() . '<br/>');
-        print_r('<label>Ponto vermelho: </label><input type="number" id="p_v"><br/>');
-        print_r('<button onclick="Mais_spa(p_v)" id="mais" class="button button2">+</button><button onclick="Menos_spa(p_v)" id="menos" class="button button2 b2">-</button>');
-        print_r('<br />');
-        print_r('<label>Advertencia vermelha: </label><input type="number" id="a_v"><br/>');
-        print_r('<button onclick="Mais_spa(a_v)" id="mais" class="button button2">+</button><button onclick="Menos_spa(a_v)" id="menos" class="button button2 b2">-</button>');
-        print_r('</td>');
-        print_r('</tr>');
-        print_r('</table>');
-
-        $crud = new Competidor();
-        $crud->setCompetidor($plan['id_competidor_branco']);
-
-        print_r('<table class="sparring_functions2">');
-        print_r('<tr>');
-        print_r('<td>');
-        print_r($crud->getName() . '<br/>');
-        print_r('<label>Ponto branco: </label><input type="number" id="p_b"><br/>');
-        print_r('<button onclick="Mais_spa(p_b)" id="mais" class="button button2">+</button><button onclick="Menos_spa(p_b)" id="menos" class="button button2 b2">-</button>');
-        print_r('<br />');
-        print_r('<label>Advertencia branca: </label><input type="number"   id="a_b"><br/>');
-        print_r('<button onclick="Mais_spa(a_b)" id="mais" class="button button2">+</button><button onclick="Menos_spa(a_b)" id="menos"  class="button button2 b2">-</button>');
-        print_r('</td>');
-        print_r('</tr>');
-        print_r('</table>');
+        renderLutaPanel(new Sparring(), $ringId, 'Sparring', 'Mais_spa', 'Menos_spa', 'Troca_spa');
         break;
     case 4:
-        $crud = new Combat();
-        $crud->setId_ringue($_POST['ring']);
-        $crud->getId_plan_bd($_POST['ring']);
-        $plan = $crud->get_plan();
-        $aux = 20;
-        foreach ($plan as $array) {
-            if (($array['tipo_chave'] < $aux) && (empty($array['completo']))) {
-                $chave_id = $array['id'];
-                $planilha_id = $array['id_planilha'];
-                $aux = $array['tipo_chave'];
-            }
-        }
-
-        $crud->setPlan_id($chave_id, $planilha_id);
-        $plan = $crud->get_plan();
-        $plan = $plan[0];
-        $crud = new Competidor();
-        $crud->setCompetidor($plan['id_competidor_vermelho']);
-
-        print_r('<span class="title"> Sparring </span></br><br>');
-        print_r('<section class="bfunctions">');
-        print_r('<button onclick="Reset()" id="reset" class="button button2">Reset</button>');
-        print_r('<button onclick="Start()" id="start" class="button button2">Inicio</button>');
-        print_r('<button onclick="Pause()" id="pause" class="button button2">Pause</button>');
-        print_r('<br />');
-        print_r('<button onclick="Troca_spa()" id="next"  class="button button2 finalizar">Finalizar Luta</button>');
-
-        print_r('</section>');
-
-        print_r('<br />');
-        print_r('<br />');
-        print_r('<table class="sparring_functions">');
-        print_r('<tr>');
-        print_r('<td>');
-        print_r($crud->getName() . '<br/>');
-        print_r('<label>Ponto vermelho: </label><input type="number" id="p_v"><br/>');
-        print_r('<button onclick="Mais_spa(p_v)" id="mais" class="button button2">+</button><button onclick="Menos_spa(p_v)" id="menos" class="button button2 b2">-</button>');
-        print_r('<br />');
-        print_r('<label>Advertencia vermelha: </label><input type="number" id="a_v"><br/>');
-        print_r('<button onclick="Mais_spa(a_v)" id="mais" class="button button2">+</button><button onclick="Menos_spa(a_v)" id="menos" class="button button2 b2">-</button>');
-        print_r('</td>');
-        print_r('</tr>');
-        print_r('</table>');
-
-        $crud = new Competidor();
-        $crud->setCompetidor($plan['id_competidor_branco']);
-
-        print_r('<table class="sparring_functions2">');
-        print_r('<tr>');
-        print_r('<td>');
-        print_r($crud->getName() . '<br/>');
-        print_r('<label>Ponto branco: </label><input type="number" id="p_b"><br/>');
-        print_r('<button onclick="Mais_spa(p_b)" id="mais" class="button button2">+</button><button onclick="Menos_spa(p_b)" id="menos" class="button button2 b2">-</button>');
-        print_r('<br />');
-        print_r('<label>Advertencia branca: </label><input type="number"   id="a_b"><br/>');
-        print_r('<button onclick="Mais_spa(a_b)" id="mais" class="button button2">+</button><button onclick="Menos_spa(a_b)" id="menos"  class="button button2 b2">-</button>');
-        print_r('</td>');
-        print_r('</tr>');
-        print_r('</table>');
+        renderLutaPanel(new Combat(), $ringId, 'Combat', 'Mais_com', 'Menos_com', 'Troca_com');
         break;
     default:
-        print_r('Nao ha uma categoria selecionada');
+        echo 'Não há uma categoria selecionada.';
         break;
-};
+}

@@ -1,63 +1,43 @@
 <?php
 
-require_once "../../model/ring_comp.class.php";
-require_once "../../model/tempo.class.php";
+require_once __DIR__ . "/../../model/ring_comp.class.php";
+require_once __DIR__ . "/../../model/tempo.class.php";
+require_once __DIR__ . "/../../model/helpers.php";
 
-$crud2 = new Ring_Comp();
-$crud2->setRing($_POST['ring']);
-$ring = $crud2->getRing_number();
+$ringId = isset($_POST['ring']) ? (int)$_POST['ring'] : 0;
+if ($ringId <= 0) {
+    exit;
+}
 
-$crud = new Temp();
-$crud->set_info($ring);
-$criou = 0;
+$ringModel = new Ring_Comp();
+if (!$ringModel->setRing($ringId)) {
+    exit;
+}
+$ringNumber = $ringModel->getRing_number();
+
+$timer = new Temp();
+$timer->set_info($ringNumber);
 
 if (!empty($_POST['action'])) {
     switch ($_POST['action']) {
         case 'create':
-            $crud->cria_luta();
-            $criou = 1;
+            $timer->cria_luta();
             break;
         case 'pause':
-            $crud->pause();
+            $timer->pause();
             break;
         case 'start':
-            $crud->run();
+            $timer->run();
             break;
-    };
+    }
 }
 
-$sec = $crud->getSec();
-$mim = $crud->getMim();
-
-print_r('<table class="cronus">');
-print_r('<tr>');
-print_r('<th>');
-print_r('CRONOMETRO');
-print_r('</th>');
-print_r('</tr>');
-print_r('<th>');
-if ($sec == 0) {
-    print_r('0' . $mim . ':0' . $sec . ' ');
-} else {
-    print_r('0' . $mim . ':' . $sec . ' ');
-}
-print_r('</th>');
-print_r('</tr>');
-print_r('</table>');
-
-if (($mim == 0) && ($sec == 0)) {
-    $crud->pause();
-} else if ($sec == 0) {
-    $sec = 60;
-    $mim--;
+$remaining = $timer->getRemainingSeconds();
+if ($remaining === 0 && $timer->getRunning() === 0) {
+    $timer->pause();
 }
 
-if (($mim >= 0) && ($sec > 0) && ($criou == 0)) {
-    $sec--;
-}
-
-if (empty($crud->getRunning())) {
-    $crud->setSec($sec);
-    $crud->setMim($mim);
-    $crud->update();
-}
+echo '<table class="cronus">';
+echo '<tr><th>CRONOMETRO</th></tr>';
+echo '<tr><th>' . h($timer->getFormattedTime()) . '</th></tr>';
+echo '</table>';

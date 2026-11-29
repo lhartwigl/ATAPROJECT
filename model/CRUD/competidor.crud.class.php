@@ -1,11 +1,10 @@
 <?php
 
-require_once "connection.php";
+require_once __DIR__ . "/connection.php";
 
 class Comp_crud
 {
-
-    function insert($name, $genre, $age, $graduation, $galao, $school, $instructor, $city, $state, $contry)
+    public function insert($name, $genre, $age, $graduation, $galao, $school, $instructor, $city, $state, $contry)
     {
         $sql = 'INSERT INTO competidor (name, genre, age, graduation, galao, school, instructor, city, state, contry) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
         $stmt = Connection::getConnection()->prepare($sql);
@@ -22,7 +21,7 @@ class Comp_crud
         $stmt->execute();
     }
 
-    function delete($id)
+    public function delete($id)
     {
         $sql = 'DELETE FROM competidor WHERE id = ?';
         $stmt = Connection::getConnection()->prepare($sql);
@@ -30,34 +29,26 @@ class Comp_crud
         $stmt->execute();
     }
 
-    function read_all()
+    public function read_all()
     {
-        $sql = ' SELECT * FROM competidor';
+        $sql = 'SELECT * FROM competidor';
         $stmt = Connection::getConnection()->prepare($sql);
         $stmt->execute();
-        if ($stmt->rowCount() > 0) {
-            $resultado = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-            return $resultado;
-        }
-        return [];
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
-    function read_one($id)
+    public function read_one($id)
     {
-        $sql = ' SELECT * FROM competidor WHERE id = ?';
+        $sql = 'SELECT * FROM competidor WHERE id = ?';
         $stmt = Connection::getConnection()->prepare($sql);
         $stmt->bindValue(1, $id);
         $stmt->execute();
-        if ($stmt->rowCount() > 0) {
-            $resultado = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-            return $resultado;
-        }
-        return [];
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
-    function update($name, $genre, $age, $graduation, $galao, $school, $instructor, $city, $state, $contry, $id)
+    public function update($name, $genre, $age, $graduation, $galao, $school, $instructor, $city, $state, $contry, $id)
     {
-        $sql = 'UPDATE competidor set name = ?, genre = ?, age = ?, graduation = ?, galao = ?, school = ?, instructor = ?, city = ?, state = ?, contry = ? WHERE id = ?';
+        $sql = 'UPDATE competidor SET name = ?, genre = ?, age = ?, graduation = ?, galao = ?, school = ?, instructor = ?, city = ?, state = ?, contry = ? WHERE id = ?';
         $stmt = Connection::getConnection()->prepare($sql);
         $stmt->bindValue(1, $name);
         $stmt->bindValue(2, $genre);

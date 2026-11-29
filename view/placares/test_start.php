@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 
 <head>
+    <meta charset="utf-8">
+    <title>Controle de Match - ATA CONTROL</title>
     <script src="js/jquery-3.4.1.min.js" type="text/javascript"></script>
     <script src="js/function.js" type="text/javascript"></script>
     <link href="../../assets/css/tela_mostrar.css" rel="stylesheet" />
@@ -16,16 +18,17 @@
             <div class="box">
                 <select id="ring" class="div-select3">
                     <?php
-                    require_once "../../model/ring_comp.class.php";
+                    require_once __DIR__ . "/../../model/ring_comp.class.php";
+                    require_once __DIR__ . "/../../model/helpers.php";
                     $crud = new Ring_Comp();
                     $rings = $crud->getRings();
                     if (empty($rings)) {
-                        echo '<option value="0">' . '<label>Nao ha ringues<labe/>' . '</option>';
+                        echo '<option value="0">Não há ringues</option>';
                     } else {
-                        echo '<option value="">' . '<label>Escolha um ringue<labe/>' . '</option>';
+                        echo '<option value="">Escolha um ringue</option>';
                         foreach ($rings as $arrays) {
-                            echo '<option value="' . $arrays["id"] . '">';
-                            echo $arrays["ring_number"] . " -/- " . $arrays['age'];
+                            echo '<option value="' . h($arrays["id"]) . '">';
+                            echo h($arrays["ring_number"]) . ' -/- ' . h($arrays['age']);
                             echo '</option>';
                         }
                     }
@@ -34,23 +37,16 @@
             </div>
         </span>
     </form>
-    </br>
-
+    <br>
 
     <span>Categoria:
-        <button value="1" onclick="change_screen(this.value)" id="categoria" class="button button2 ">Formula</button>
-        <button value="2" onclick="change_screen(this.value)" id="categoria" class="button button2 ">Armas</button>
-        <button value="3" onclick="change_screen(this.value)" id="categoria" class="button button2 ">Sparring</button>
-        <button value="4" onclick="change_screen(this.value)" id="categoria" class="button button2 ">Combat</button>
+        <button type="button" value="1" onclick="change_screen(this.value)" class="button button2">Fórmula</button>
+        <button type="button" value="2" onclick="change_screen(this.value)" class="button button2">Armas</button>
+        <button type="button" value="3" onclick="change_screen(this.value)" class="button button2">Sparring</button>
+        <button type="button" value="4" onclick="change_screen(this.value)" class="button button2">Combat</button>
     </span>
 
     <div id="functions"></div>
-
-
-
-
-
-
 
 </body>
 
